@@ -18,6 +18,7 @@ House cleaning job for Qbox, QBCore and ESX (through community_bridge). Talk to 
 - [community_bridge](https://github.com/TheOrderFivem/community_bridge) **0.13.6+** (with [Qbox](https://github.com/Qbox-project/qbx_core), [QBCore](https://github.com/qbcore-framework/qb-core) or [ESX](https://github.com/esx-framework/esx_core) and a supported target / inventory)
 - [ox_lib](https://github.com/overextended/ox_lib)
 - [qb-interior](https://github.com/qbcore-framework/qb-interior) (house shell). It doesn't need qb-core, so install it on Qbox and ESX servers too.
+- [gldnrmz-uikit](https://gldnrmz.tebex.io) (free; look and controls of the window)
 - Optional: interact-sound (door sound) and any weather sync that handles `qb-weathersync:client:DisableSync` / `EnableSync` (Renewed-Weathersync does)
 
 ## ⚡ Installation
@@ -48,6 +49,10 @@ Everything is in `config.lua`:
 2. Start a route, enter a house and stand where the spot should be.
 3. Run `/housekeeper_offset`. It copies a `vec3(...)` to your clipboard.
 4. Add it to `Config.Furniture`.
+
+## Foreman panel
+
+Talking to the foreman opens a small panel: start a route, see how far you are and the next stop, collect wages or quit. It is the shared mini window from gldnrmz-uikit, so colours and fonts come from `gldnrmz-uikit/kit/theme.css`. Open `html/preview.html` in a browser to see it without the game.
 
 Text is in `locales/en.json` (uses `ox:locale`).
 

@@ -1,0 +1,7 @@
+/* Only what is special to this panel; the rest is gldnrmz-uikit/kit/mini.css */
+.state { margin-bottom: 12px; }
+.houses { display: flex; gap: 4px; margin-top: 8px; }
+.houses i { flex: 1; height: 5px; border-radius: 3px; background: var(--border-strong); }
+.houses .done { background: var(--success); }
+.houses .current { background: var(--accent); }
+.ask, .mini-foot p { flex: 1 0 100%; }

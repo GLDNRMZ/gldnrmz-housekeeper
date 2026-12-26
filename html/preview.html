@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>gldnrmz-housekeeper · UI preview</title>
+    <link rel="stylesheet" href="../../gldnrmz-uikit/kit/tokens.css">
+    <link rel="stylesheet" href="../../gldnrmz-uikit/kit/theme.css">
+    <link rel="stylesheet" href="../../gldnrmz-uikit/kit/mini.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="../../gldnrmz-uikit/kit/theme.js"></script>
+    <style>
+        html { background: linear-gradient(180deg, #20262f 0%, #2f3640 55%, #23211f 56%, #161412 100%); }
+        #preview-bar { position: fixed; top: 12px; left: 12px; display: flex; gap: 6px; }
+        #preview-bar button { padding: 7px 11px; border: 0; border-radius: 6px; background: rgb(0 0 0 / 0.65); color: #fff; font-size: 12px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="preview-bar"><button data-preview="idle">No route</button><button data-preview="wages">Wages waiting</button><button data-preview="route">On a route</button></div>
+    <script>
+        const sent = [];
+        const realFetch = window.fetch.bind(window);
+        function open(which) {
+            const wages = which === 'idle' ? 0 : 1284;
+            const route = which === 'route' ? { done: 2, total: 7 } : undefined;
+            return { route, text: {
+                title: 'Cleaning Foreman', sub: route ? 'You are on a route' : 'Looking for work?', start: 'Start cleaning route', startDesc: 'Get a list of houses to clean',
+                progress: '2 of 7 houses done', next: 'Next stop: Mirror Park Blvd 3', collect: 'Collect wages', collectDesc: `$${wages} waiting for you`, canCollect: wages > 0,
+                quit: 'Quit current route', quitTitle: 'Quit route?', quitBody: "You'll keep the wages you've earned so far, but the rest of this route is cancelled.", stay: 'Keep working',
+            } };
+        }
+        const answer = () => ({ close: true });
+        window.fetch = async (url, opts) => {
+            if (!String(url).startsWith('https://gldnrmz-housekeeper/')) return realFetch(url, opts);
+            const { action, payload } = JSON.parse(opts.body);
+            sent.push({ action, payload });
+            return new Response(JSON.stringify(answer(action, payload) ?? {}));
+        };
+        function show(which) { window.postMessage({ action: 'open', ...open(which) }, '*'); }
+        document.querySelectorAll('[data-preview]').forEach((b) => { b.onclick = () => show(b.dataset.preview); });
+    </script>
+    <div id="app" class="mini hidden">
+        <header class="mini-head" id="drag">
+            <span class="mini-icon" data-icon="broom"></span>
+            <div class="mini-name"><div id="title" class="mini-title"></div><div id="subtitle" class="mini-sub"></div></div>
+            <button id="close" class="icon-btn" data-icon="close"></button>
+        </header>
+        <nav id="nav" class="tabs" hidden></nav>
+        <main id="content" class="mini-body"></main>
+        <footer id="foot" class="mini-foot" hidden></footer>
+    </div>
+    <div id="modal" class="hidden"></div>
+    <script src="../../gldnrmz-uikit/kit/window.js"></script>
+    <script src="../../gldnrmz-uikit/kit/mini.js"></script>
+    <script src="app.js"></script>
+    <script>show(location.hash.slice(1) || 'idle');</script>
+</body>
+</html>

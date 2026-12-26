@@ -27,6 +27,9 @@
   },
   "menu": {
     "title": "Cleaning Foreman",
+    "idle": "Looking for work?",
+    "working": "You're on a route",
+    "next": "Next stop: %s",
     "start": "Start cleaning route",
     "start_desc": "Get a list of houses to clean",
     "quit": "Quit current route",
@@ -36,7 +39,8 @@
   },
   "dialog": {
     "quit_title": "Quit route?",
-    "quit_body": "You'll keep the wages you've earned so far, but the rest of this route is cancelled."
+    "quit_body": "You'll keep the wages you've earned so far, but the rest of this route is cancelled.",
+    "stay": "Keep working"
   },
   "target": {
     "foreman": "Talk to foreman",

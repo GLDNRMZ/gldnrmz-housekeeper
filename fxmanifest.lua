@@ -22,8 +22,13 @@ client_scripts {
 
 server_script 'server/main.lua'
 
+ui_page 'html/index.html'
+
 files {
     'locales/*.json',
+    'html/index.html',
+    'html/style.css',
+    'html/app.js',
 }
 
 dependencies {

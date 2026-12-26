@@ -83,6 +83,13 @@ local function startRoute()
     Housekeeper.setHouse(1)
 end
 
+local function abandonRoute()
+    lib.callback.await('gldnrmz-housekeeper:server:quitRoute', false)
+    if Housekeeper.isInside() then Housekeeper.exitShell() end
+    Housekeeper.endJob()
+    Housekeeper.notify(locale('notify.route_quit'))
+end
+
 function Housekeeper.quitRoute()
     local confirm = lib.alertDialog({
         header = locale('dialog.quit_title'),
@@ -90,12 +97,7 @@ function Housekeeper.quitRoute()
         centered = true,
         cancel = true,
     })
-    if confirm ~= 'confirm' then return end
-
-    lib.callback.await('gldnrmz-housekeeper:server:quitRoute', false)
-    if Housekeeper.isInside() then Housekeeper.exitShell() end
-    Housekeeper.endJob()
-    Housekeeper.notify(locale('notify.route_quit'))
+    if confirm == 'confirm' then abandonRoute() end
 end
 
 local function collect()
@@ -106,40 +108,66 @@ local function collect()
     Housekeeper.notify(locale('notify.collected', amount), 'success')
 end
 
+local panelOpen = false
+local panelSession = 0
+
+local function closePanel()
+    if not panelOpen then return end
+    panelOpen = false
+    SetNuiFocus(false, false)
+    SendNUIMessage({ action = 'hide' })
+end
+
 local function openMenu()
+    if panelOpen then return end
     local status = lib.callback.await('gldnrmz-housekeeper:server:status', false)
 
     -- Server is the source of truth; drop a stale local route if it ended there.
     if job and not status.route then Housekeeper.endJob() end
 
-    local jobOption = job and {
-        title = locale('menu.quit'),
-        description = locale('menu.quit_desc', job.index - 1, #job.houses),
-        icon = 'fa-solid fa-xmark',
-        onSelect = Housekeeper.quitRoute,
-    } or {
-        title = locale('menu.start'),
-        description = locale('menu.start_desc'),
-        icon = 'fa-solid fa-broom',
-        onSelect = startRoute,
-    }
-
-    lib.registerContext({
-        id = 'housekeeper_foreman',
-        title = locale('menu.title'),
-        options = {
-            jobOption,
-            {
-                title = locale('menu.collect'),
-                description = locale('menu.collect_desc', status.wages),
-                icon = 'fa-solid fa-hand-holding-dollar',
-                disabled = status.wages <= 0,
-                onSelect = collect,
-            },
+    local done, total = job and job.index - 1, job and #job.houses
+    SendNUIMessage({
+        action = 'open',
+        route = job and { done = done, total = total },
+        text = {
+            title = locale('menu.title'),
+            sub = locale(job and 'menu.working' or 'menu.idle'),
+            start = locale('menu.start'),
+            startDesc = locale('menu.start_desc'),
+            progress = job and locale('menu.quit_desc', done, total),
+            next = job and locale('menu.next', job.houses[job.index].label),
+            collect = locale('menu.collect'),
+            collectDesc = locale('menu.collect_desc', status.wages),
+            canCollect = status.wages > 0,
+            quit = locale('menu.quit'),
+            quitTitle = locale('dialog.quit_title'),
+            quitBody = locale('dialog.quit_body'),
+            stay = locale('dialog.stay'),
         },
     })
-    lib.showContext('housekeeper_foreman')
+    SetNuiFocus(true, true)
+    panelOpen = true
+    panelSession += 1
+
+    local session, start = panelSession, GetEntityCoords(cache.ped)
+    CreateThread(function()
+        while panelOpen and panelSession == session do
+            if IsEntityDead(cache.ped) or #(GetEntityCoords(cache.ped) - start) > 4.0 then
+                return closePanel()
+            end
+            Wait(500)
+        end
+    end)
 end
+
+local actions = { start = startRoute, collect = collect, quit = abandonRoute }
+
+RegisterNUICallback('action', function(body, cb)
+    local action = panelOpen and actions[body.action]
+    closePanel()
+    cb({ close = true })
+    if action then action() end
+end)
 
 ---------------------------------------------------------------------------
 -- Foreman ped (spawned only while nearby)
